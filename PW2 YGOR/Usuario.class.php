@@ -1,0 +1,86 @@
+<?php
+    //Ygor Soares de Sousa
+ class Usuario{
+
+    private $id;
+    private $email;
+    private $senha;
+
+    public function getId(){
+        return $this->id;
+    }
+
+    public function getEmail(){
+        return $this->email;
+    }
+
+    public funtion getSenha(){
+        return $this->senha;
+    }
+
+    public function setEmail($email){
+        $this->email = $email;                              
+    }
+
+    public funtion setSenha($senha){
+        $this->senha = $senha;
+    }
+
+    public function __construct(){
+        $dns    = "mysql:dbname=usuario;host=localhost"; 
+        $dbUser = "root";
+        $dbPass = "";
+        
+        try {
+            $this->pdo = new PDO($dns, $dbUser, $dbPass);           
+            return true;
+        } catch (\Throwable $th) {           
+            return false;
+        }   
+    }
+
+    public function chkUser($email){
+        //passo 1: criar a consulta sql
+        $sql = "SELECT * FROM usuarios WHERE email = :e";
+
+        //passo 2: passar a consulta para o método prepare do PDO
+        $stmt = $this->pdo->prepare($sql);
+
+        //passo 3: para cada apelido, passar o valor correspondente
+        $stmt->bindValue(":e", $email);
+        
+        //passo 4: executar o comando
+        $stmt->execute();
+
+        if($stmt->rowCount() > 0){
+            return true;
+        }else{
+            return false;
+        }    
+    }
+
+    public function chkPass($email, $senha){
+        //passo 1: criar a consulta sql
+        $sql = "SELECT * FROM usuarios WHERE email = :e AND senha = :s";
+
+        //passo 2: passar a consulta para o método prepare do PDO
+        $stmt = $this->pdo->prepare($sql);
+
+        //passo 3: para cada apelido, passar o valor correspondente
+        $stmt->bindValue(":e", $email);
+        $stmt->bindValue(":s", $senha);
+        
+        //passo 4: executar o comando
+        $stmt->execute();
+
+        if ($stmt->rowCount() > 0){
+            return $stmt->fetch();
+        }else{
+            return false;
+        }     
+    }
+
+ }
+    
+
+?>
